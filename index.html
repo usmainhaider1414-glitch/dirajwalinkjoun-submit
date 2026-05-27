@@ -1,0 +1,1131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Public WhatsApp Group Links</title>
+
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+
+    <style>
+        /* ==================== GENERAL PROPERTIES ==================== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: #f4f6f9;
+            color: #1a1a1a;
+            padding: 15px;
+            padding-bottom: 80px;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            padding: 5px 5px 0 5px;
+        }
+
+        header h1 {
+            color: #25D366;
+            font-size: 1.35rem;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+
+        .policy-link {
+            font-size: 0.8rem;
+            color: #666;
+            text-decoration: underline;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .policy-link:hover {
+            color: #25D366;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .search-container {
+            width: 100%;
+            margin-bottom: 18px;
+            padding: 0 5px;
+        }
+
+        .search-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 11px 16px 11px 40px;
+            font-size: 0.95rem;
+            background-color: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            color: #1a1a1a;
+            outline: none;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.02);
+        }
+
+        .search-input:focus {
+            border-color: #25D366;
+            box-shadow: 0 4px 12px rgba(37, 211, 102, 0.1);
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 14px;
+            color: #888;
+            font-size: 1.1rem;
+            pointer-events: none;
+        }
+
+        .section-title {
+            margin-bottom: 2px;
+            padding-left: 5px;
+            font-size: 1.05rem;
+            color: #222;
+            font-weight: 700;
+        }
+
+        .section-subtitle {
+            font-size: 0.78rem;
+            color: #666;
+            padding-left: 5px;
+            margin-bottom: 12px;
+            font-weight: 500;
+        }
+
+        /* Categories Slider */
+        .categories-wrapper {
+            position: relative;
+            margin-bottom: 200px; /* Space for slider content layout padding */
+            margin-bottom: 20px;
+            width: 100%;
+        }
+
+        .categories-container {
+            width: 100%;
+            overflow-x: auto;
+            white-space: nowrap;
+            padding: 5px;
+            scrollbar-width: none;
+        }
+
+        .categories-container::-webkit-scrollbar {
+            display: none;
+        }
+
+        .category-chip {
+            display: inline-block;
+            background-color: #ffffff;
+            color: #444;
+            padding: 8px 16px;
+            margin-right: 8px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            border: 1px solid #e2e8f0;
+        }
+
+        .category-chip.active {
+            background-color: #25D366;
+            color: white;
+            border-color: #25D366;
+            box-shadow: 0 4px 12px rgba(37, 211, 102, 0.3);
+        }
+
+        .groups-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 15px;
+        }
+
+        .group-card {
+            background-color: #ffffff;
+            border: 1px solid #eef2f5;
+            border-radius: 14px;
+            padding: 15px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
+        }
+
+        .group-dp {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid #25D366;
+            background-color: #f4f6f9;
+        }
+
+        .group-info {
+            flex-grow: 1;
+            overflow: hidden;
+        }
+
+        .group-info h3 {
+            font-size: 1.05rem;
+            margin-bottom: 5px;
+            color: #1a1a1a;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .group-tag {
+            font-size: 0.75rem;
+            background: #e8f9ee;
+            padding: 3px 8px;
+            border-radius: 12px;
+            color: #1ea851;
+            font-weight: 600;
+            display: inline-block;
+        }
+
+        .join-link {
+            background-color: #25D366;
+            color: white;
+            text-decoration: none;
+            padding: 8px 14px;
+            border-radius: 8px;
+            font-weight: bold;
+            font-size: 0.85rem;
+        }
+
+        /* ==================== INTERCONNECTED POPUPS SYSTEM ==================== */
+        .notif-modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0; top: 0; width: 100%; height: 100%;
+            background-color: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(4px);
+        }
+
+        .notif-content {
+            background-color: #ffffff;
+            margin: 30% auto;
+            padding: 20px;
+            border-radius: 16px;
+            max-width: 360px;
+            width: 90%;
+            text-align: center;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            border: 1px solid #e0e0e0;
+            animation: popIn 0.3s ease;
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0.8); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .notif-title {
+            color: #25D366;
+            font-size: 1.2rem;
+            font-weight: bold;
+            margin-bottom: 12px;
+        }
+
+        .notif-box {
+            background: #f8f9fa;
+            padding: 12px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-align: left;
+            margin-bottom: 15px;
+            border: 1px solid #eee;
+        }
+
+        .notif-dp {
+            width: 50px; height: 50px; border-radius: 50%; object-fit: cover;
+            border: 2px solid #25D366;
+        }
+
+        .notif-name {
+            font-size: 0.95rem; color: #1a1a1a; font-weight: bold;
+            white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+            max-width: 180px;
+        }
+
+        .notif-join-btn {
+            display: block; background: #25D366; color: white;
+            text-decoration: none; padding: 12px; border-radius: 8px;
+            font-weight: bold; font-size: 0.95rem; margin-bottom: 10px;
+        }
+
+        .notif-close-btn {
+            background: none; border: none; color: #777;
+            font-size: 0.85rem; text-decoration: underline; cursor: pointer;
+        }
+
+        /* Modals Basic Layout */
+        .modal {
+            display: none; 
+            position: fixed;
+            z-index: 100;
+            left: 0; top: 0; width: 100%; height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(5px);
+        }
+
+        .modal-content {
+            background-color: #ffffff;
+            margin: 5% auto;
+            padding: 25px;
+            border-radius: 16px;
+            max-width: 420px;
+            position: relative;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+            border: 1px solid #e0e0e0;
+            text-align: center;
+        }
+
+        .form-avatar-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .form-avatar-preview {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid #25D366;
+            background-color: #f4f6f9;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+        }
+
+        .form-avatar-label {
+            font-size: 0.78rem;
+            color: #777;
+            margin-top: 6px;
+            font-weight: 500;
+        }
+
+        .policy-content-box {
+            max-height: 350px;
+            overflow-y: auto;
+            margin-top: 15px;
+            font-size: 1rem;
+            color: #333333;
+            line-height: 1.6;
+            text-align: left;
+            padding: 10px;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+        
+        .policy-content-box h3 {
+            font-size: 1rem;
+            color: #25D366;
+            margin: 12px 0 6px 0;
+            font-weight: 700;
+        }
+        
+        .policy-content-box p {
+            margin-bottom: 10px;
+        }
+
+        .close-btn {
+            position: absolute;
+            right: 20px; top: 15px;
+            font-size: 30px; cursor: pointer;
+            color: #888;
+        }
+
+        .floating-add-btn {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 55px;
+            height: 55px;
+            background-color: #25D366;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            font-size: 28px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(37, 211, 102, 0.4);
+            z-index: 99;
+        }
+
+        form input, form select {
+            width: 100%; padding: 12px; margin: 8px 0;
+            background: #ffffff; border: 1px solid #cccccc;
+            color: #1a1a1a; border-radius: 8px; font-size: 0.95rem; outline: none;
+            text-align: left;
+        }
+        
+       /* Floating Chat Button (+ ke oper set karne ke liye) */
+        .floating-chat-btn {
+            position: fixed;
+            bottom: 85px; /* Is ko 85px rakha ha ta ka ya + wale button se thoda oper automatic set ho jaye */
+            right: 20px;
+            width: 55px;
+            height: 55px;
+            background-color: #25D366; /* Blue colour taake + se alag aur pyara dikhe */
+            color: white;
+            border: none;
+            border-radius: 50%;
+            font-size: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(0, 136, 204, 0.4);
+            z-index: 99;
+        }
+
+        /* Chat Window Box Mobile style Layout */
+        .chat-window {
+            display: none; /* Shuru me chupa rahe ga, click pe khule ga */
+            position: fixed;
+            bottom: 155px; /* Chat button ke bhi oper khule ga box */
+            right: 20px;
+            width: 320px;
+            height: 450px;
+            background: #ffffff;
+            border-radius: 16px;
+            box-shadow: 0 5px 25px rgba(0,0,0,0.15);
+            border: 1px solid #eee;
+            z-index: 1000;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .chat-header {
+            background: #0088cc;
+            color: white;
+            padding: 12px 15px;
+            font-weight: bold;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .chat-messages {
+            flex: 1;
+            padding: 15px;
+            overflow-y: auto;
+            background: #f4f6f9;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .chat-input-area {
+            display: flex;
+            padding: 10px;
+            background: #fff;
+            border-top: 1px solid #eee;
+        }
+
+        .chat-input-area input {
+            flex: 1;
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 20px;
+            outline: none;
+            font-size: 0.9rem;
+        }
+
+        .chat-input-area button {
+            background: #0088cc;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            margin-left: 5px;
+            border-radius: 20px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        /* WhatsApp Style Left and Right Chat Bubbles */
+        .msg-bubble {
+            padding: 8px 14px;
+            border-radius: 14px;
+            max-width: 78%;
+            font-size: 0.9rem;
+            line-height: 1.4;
+            word-wrap: break-word;
+        }
+
+        /* User ka message right side par neele color me dikhega */
+        .msg-user {
+            background: #0088cc;
+            color: white;
+            align-self: flex-end;
+            border-bottom-right-radius: 2px;
+        }
+
+        /* Admin ka reply left side par gray color me dikhega */
+        .msg-admin {
+            background: #e2e8f0;
+            color: #1a1a1a;
+            align-self: flex-start;
+            border-bottom-left-radius: 2px;
+        }
+
+        .status-text { font-size: 0.82rem; color: #25D366; margin-top: -2px; margin-bottom: 5px; display: block; font-weight: 600; text-align: left; }
+        
+        .submit-btn { width: 100%; background: #25D366; color: white; border: none; padding: 14px; font-weight: bold; font-size: 1rem; border-radius: 8px; cursor: pointer; margin-top: 15px; }
+        .submit-btn:disabled { background: #cccccc; color: #888888; cursor: not-allowed; }
+        
+        /* Skeleton Animation Styles */
+        .skeleton-card { background-color: #ffffff; border: 1px solid #eef2f5; border-radius: 14px; padding: 15px; display: flex; align-items: center; gap: 15px; }
+        .skeleton-dp { width: 60px; height: 60px; border-radius: 50%; background-color: #eef2f5; }
+        .skeleton-info { flex-grow: 1; }
+        .skeleton-text-one { width: 70%; height: 16px; background-color: #eef2f5; margin-bottom: 10px; border-radius: 4px; }
+        .skeleton-text-two { width: 40%; height: 12px; background-color: #eef2f5; border-radius: 4px; }
+        .skeleton-btn { width: 50px; height: 32px; background-color: #eef2f5; border-radius: 8px; }
+
+        /* ==================== 3-LINES HAMBURGER MENU & SIDEBAR ==================== */
+        .menu-btn {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            width: 30px;
+            height: 18px;
+            cursor: pointer;
+            z-index: 101;
+            margin-right: 15px;
+        }
+
+        .menu-btn .bar {
+            width: 100%;
+            height: 3px;
+            background-color: #000000;
+            border-radius: 2px;
+            transition: 0.3s ease;
+        }
+
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: -300px;
+            width: 300px;
+            height: 100%;
+            background-color: #ffffff;
+            box-shadow: 4px 0 15px rgba(0, 0, 0, 0.08);
+            z-index: 999;
+            transition: 0.1s cubic-bezier(0.4, 0, 0.2, 1);
+            padding: 30px;
+            padding-top: 70px;
+        }
+
+        .sidebar.active {
+            left: 0;
+        }
+
+        .close-sidebar-btn {
+            position: absolute;
+            top: 0px;
+            right: 18px;
+            font-size: 50px;
+            cursor: pointer;
+            color: #f44336;
+            transition: 2s;
+        }
+
+        .close-sidebar-btn:hover {
+            color: #25D366;
+        }
+
+        /* ==================== SIDEBAR SERVICE CONTAINER STYLE ==================== */
+        .sidebar-service-title {
+            font-size: 2rem;
+            color: #ff5722;
+            font-weight: 800;
+            margin-bottom: 15px;
+            letter-spacing: -0.3px;
+        }
+
+        .sidebar-service-desc {
+            font-size: 0.99rem;
+            color: #2962ff;
+            line-height: 1.3;
+            margin-bottom: 30px;
+        }
+
+        .sidebar-contact-heading {
+            font-size: 2rem;
+            color: #1a1a1a;
+            font-weight: 700;
+            margin-bottom: 20px;
+        }
+
+        /* 30x30 Beautiful Glassmorphism Grid Layout Buttons */
+        .app-share-grid {
+            display: flex;
+            gap: 15px;
+            justify-content: flex-start;
+            flex-wrap: wrap;
+        }
+
+        .app-share-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-decoration: none;
+            width: 68px;
+        }
+
+        .app-icon-wrapper {
+            width: 58px;
+            height: 58px;
+            border-radius: 25px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.06);
+            transition: transform 0.2s;
+            background-color: #ffffff;
+            border: 1px solid #f0f2f5;
+        }
+
+        .app-share-item:hover .app-icon-wrapper {
+            transform: translateY(-4px);
+        }
+
+        .app-icon-wrapper img {
+            width: 40px;
+            height: 40px;
+            object-fit: contain;
+        }
+
+        .app-label {
+            font-size: 0.76rem;
+            color: #666;
+            margin-top: 8px;
+            font-weight: 600;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="notifModal" class="notif-modal">
+        <div class="notif-content">
+            <div class="notif-title">🔥 Special Recommended Group</div>
+            <p style="font-size: 0.85rem; color:#666; margin-bottom:12px;">Ya group b join kar lo</p>
+            
+            <div class="notif-box">
+                <img id="notifDp" src="https://cdn-icons-png.flaticon.com/512/124/124034.png" class="notif-dp">
+                <div>
+                    <div id="notifName" class="notif-name">Loading Group...</div>
+                    <span style="font-size:0.75rem; color:#25D366; font-weight:600;">⚡ Active Link</span>
+                </div>
+            </div>
+
+            <a id="notifJoinBtn" href="#" target="_blank" class="notif-join-btn">Join Group Now</a>
+            <button id="closeNotifBtn" class="notif-close-btn">Close / Not Now</button>
+        </div>
+    </div>
+
+    <div id="offerModal" class="notif-modal">
+        <div class="notif-content" style="border: 2px dashed #25D366; border-radius: 20px; padding: 25px 20px;">
+            <div class="notif-title" style="font-size: 1.3rem;">🔥 VIP Paid Service</div>
+            
+            <p style="font-size: 0.9rem; color:#222; line-height: 1.5; margin-top: 8px; margin-bottom:22px; text-align: center;">
+                Apna group <strong>5 ghonto me full</strong> karwane ke liye niche diye gaye platform se Admin se contact karein!
+            </p>
+            
+            <div class="app-share-grid" style="justify-content: center; gap: 20px; margin-bottom: 10px;">
+                <a href="#" target="_blank" class="app-share-item dynamic-whatsapp-link">
+                    <div class="app-icon-wrapper" style="background-color: #f4fbf7; border-color: #e1f5e9;"><img src="https://cdn-icons-png.flaticon.com/512/124/124034.png" alt="WhatsApp"></div>
+                    <span class="app-label">WhatsApp</span>
+                </a>
+                <a href="#" target="_blank" class="app-share-item dynamic-telegram-link">
+                    <div class="app-icon-wrapper" style="background-color: #f1f8fc; border-color: #e1f0f9;"><img src="https://cdn-icons-png.flaticon.com/512/2111/2111646.png" alt="Telegram"></div>
+                    <span class="app-label">Telegram</span>
+                </a>
+                <a href="#" target="_blank" class="app-share-item dynamic-gmail-link">
+                    <div class="app-icon-wrapper" style="background-color: #fff5f5; border-color: #ffe5e5;"><img src="https://cdn-icons-png.flaticon.com/512/732/732200.png" alt="Gmail"></div>
+                    <span class="app-label">Gmail</span>
+                </a>
+            </div>
+
+            <button id="closeOfferBtn" class="notif-close-btn" style="margin-top: 15px; font-weight: 600;">Close / No Thanks</button>
+        </div>
+    </div>
+
+    <header>
+        <div style="display: flex; align-items: center;">
+            <div class="menu-btn" id="menuBtn">
+                <div class="bar"></div>
+                <div class="bar"></div>
+                <div class="bar"></div>
+            </div>
+            <h1>🌐 Public WhatsApp Groups</h1>
+        </div>
+        <span id="openPolicyBtn" class="policy-link">Privacy Policy</span>
+    </header>
+
+    <div class="sidebar" id="sidebar">
+        <span class="close-sidebar-btn" id="closeSidebar">&times;</span>
+        
+        <h2 style="color: #ff9800; font-size: 2rem; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 25px; font-weight: bold;">Menu</h2>
+        
+        <div class="sidebar-service-title">💎 Paid Service</div>
+        <div class="sidebar-service-desc">5 ghonto ma apna group full kar wa a. Active community members guaranteed fast access platform updates.</div>
+        
+        <hr style="border: 0; border-top: 1px dashed #eee; margin-bottom: 20px;">
+        
+        <div class="sidebar-contact-heading">📞 Contact Us</div>
+        
+        <div class="app-share-grid">
+            <a href="#" target="_blank" class="app-share-item dynamic-whatsapp-link">
+                <div class="app-icon-wrapper"><img src="https://cdn-icons-png.flaticon.com/512/124/124034.png" alt="WhatsApp"></div>
+                <span class="app-label">WhatsApp</span>
+            </a>
+            <a href="#" target="_blank" class="app-share-item dynamic-telegram-link">
+                <div class="app-icon-wrapper"><img src="https://cdn-icons-png.flaticon.com/512/2111/2111646.png" alt="Telegram"></div>
+                <span class="app-label">Telegram</span>
+            </a>
+            <a href="#" target="_blank" class="app-share-item dynamic-gmail-link">
+                <div class="app-icon-wrapper"><img src="https://cdn-icons-png.flaticon.com/512/732/732200.png" alt="Gmail"></div>
+                <span class="app-label">Gmail</span>
+            </a>
+        </div>
+    </div>
+
+    <main class="container">
+        <div class="search-container">
+            <div class="search-wrapper">
+                <span class="search-icon">🔍</span>
+                <input type="text" id="searchBar" class="search-input" placeholder="Search groups by name...">
+            </div>
+        </div>
+
+        <h2 class="section-title">All Live Active Groups</h2>
+        <div class="section-subtitle">Select a category to filter groups (Slide Left ➔)</div>
+
+        <div class="categories-wrapper">
+            <div class="categories-container" id="categoriesBar">
+                <div class="category-chip active" onclick="filterCategory('All')">🔥 All Groups</div>
+                <div class="category-chip" onclick="filterCategory('Hacking & Mods')">💻 Hacking & Mods</div>
+                <div class="category-chip" onclick="filterCategory('Online Earning')">💰 Online Earning</div>
+                <div class="category-chip" onclick="filterCategory('Education')">📚 Education</div>
+                <div class="category-chip" onclick="filterCategory('Gaming')">🎮 Gaming</div>
+                <div class="category-chip" onclick="filterCategory('Entertainment')">🎬 Entertainment</div>
+                <div class="category-chip" onclick="filterCategory('Tech & Coding')">⚡ Tech & Coding</div>
+                <div class="category-chip" onclick="filterCategory('Medical & Health')">🏥 Medical & Health</div>
+                <div class="category-chip" onclick="filterCategory('Trading & Forex')">📈 Trading & Forex</div>
+                <div class="category-chip" onclick="filterCategory('Social & Chat')">🤝 Social & Chat</div>
+                <div class="category-chip" onclick="filterCategory('Business & Jobs')">💼 Business & Jobs</div>
+            </div>
+        </div>
+
+        <div id="groupsGrid" class="groups-grid">
+            <div class="skeleton-card"><div class="skeleton-dp"></div><div class="skeleton-info"><div class="skeleton-text-one"></div><div class="skeleton-text-two"></div></div><div class="skeleton-btn"></div></div>
+            <div class="skeleton-card"><div class="skeleton-dp"></div><div class="skeleton-info"><div class="skeleton-text-one"></div><div class="skeleton-text-two"></div></div><div class="skeleton-btn"></div></div>
+            <div class="skeleton-card"><div class="skeleton-dp"></div><div class="skeleton-info"><div class="skeleton-text-one"></div><div class="skeleton-text-two"></div></div><div class="skeleton-btn"></div></div>
+            <div class="skeleton-card"><div class="skeleton-dp"></div><div class="skeleton-info"><div class="skeleton-text-one"></div><div class="skeleton-text-two"></div></div><div class="skeleton-btn"></div></div>
+        </div>
+    </main>
+    
+    <button id="openChatBtn" class="floating-chat-btn">💬</button>
+
+    <div id="chatBoxWindow" class="chat-window">
+        <div class="chat-header">
+            <span>🤖 Support Live Chat</span>
+            <span id="closeChatBox" style="cursor:pointer; font-size:20px;">&times;</span>
+        </div>
+        <div class="chat-messages" id="chatMessagesContainer"></div>
+        <div class="chat-input-area">
+            <input type="text" id="chatInputText" placeholder="Type a message...">
+            <button id="sendChatMsgBtn">Send</button>
+        </div>
+    </div>
+    
+    <button id="openFormBtn" class="floating-add-btn">+</button>
+
+    <div id="formModal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn" id="closeForm">&times;</span>
+            <h2 style="color:#25D366; margin-bottom:12px; text-align:center;">Add Your Group</h2>
+            
+            <div class="form-avatar-container">
+                <img id="formAvatar" src="https://cdn-icons-png.flaticon.com/512/149/149071.png" class="form-avatar-preview">
+                <span class="form-avatar-label">Group Photo Preview (Auto-Fetched)</span>
+            </div>
+
+            <form id="groupForm">
+                <input type="url" id="groupLink" placeholder="Paste WhatsApp Group Link Here" required>
+                <span id="fetchStatus" class="status-text"></span>
+                
+                <input type="text" id="groupName" placeholder="Group Name (Auto-Loading...)" required>
+                <input type="hidden" id="groupDp">
+                
+                <select id="groupCategory">
+                    <option value="Hacking & Mods">💻 Hacking & Mods</option>
+                    <option value="Online Earning">💰 Online Earning</option>
+                    <option value="Education">📚 Education</option>
+                    <option value="Gaming">🎮 Gaming</option>
+                    <option value="Entertainment">🎬 Entertainment</option>
+                    <option value="Tech & Coding">⚡ Tech & Coding</option>
+                    <option value="Medical & Health">🏥 Medical & Health</option>
+                    <option value="Trading & Forex">📈 Trading & Forex</option>
+                    <option value="Social & Chat">🤝 Social & Chat</option>
+                    <option value="Business & Jobs">💼 Business & Jobs</option>
+                </select>
+                <button type="submit" id="submitBtn" class="submit-btn" disabled>Publish Group</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="policyModal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn" id="closePolicy">&times;</span>
+            <h2 style="color:#25D366; margin-bottom: 10px;">Privacy Policy</h2>
+            
+            <div class="policy-content-box">
+                <p>Welcome to Public WhatsApp Groups. Your privacy is critically important to us.</p>
+                
+                <h3>1. Information We Collect</h3>
+                <p>We do not collect any personal identity details or registration data. We only store the public WhatsApp group links, group names, and group profile pictures that users publicly share through the submission form.</p>
+                
+                <h3>2. How We Use Data</h3>
+                <p>The shared links and group names are displayed publicly on our live listing stream to allow other platform visitors to browse and join active communities easily.</p>
+                
+                <h3>3. Third-Party Links</h3>
+                <p>Our website contains external invite links leading directly to WhatsApp. We have no direct control over the contents, updates, or privacy actions of those individual WhatsApp groups.</p>
+                
+                <h3>4. Public Safety</h3>
+                <p>Users are strictly prohibited from submitting spam, illegal, malicious, or adult-themed group links. Any group found violating these basic guidelines will be removed instantly from our real-time database.</p>
+                
+                <h3>5. Updates to This Policy</h3>
+                <p>We reserve the right to modify or clean up this safety context at any given time. Continuous usage of this directory site implies agreement with these conditions.</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Database credentials key integration configuration
+        const firebaseConfig = {
+            apiKey: "AIzaSyC3JsvLkWcoZzkLJIxMNW11juiEHb2Buqg",
+            authDomain: "whatsapp-groups-store-6ea14.firebaseapp.com",
+            projectId: "whatsapp-groups-store-6ea14",
+            storageBucket: "whatsapp-groups-store-6ea14.firebasestorage.app",
+            messagingSenderId: "734909810941",
+            appId: "1:734909810941:web:3ac3d702284bac5eb49694"
+        };
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.firestore();
+        
+        // ==================== LIVE TRAFFIC REPORTING SCRIPT ====================
+        function reportTrafficAnalytics() {
+            const todayStr = new Date().toISOString().split('T')[0];
+            if (!localStorage.getItem('visited_' + todayStr)) {
+                db.collection("site_analytics").doc(todayStr).set({
+                    visitors: firebase.firestore.FieldValue.increment(1)
+                }, { merge: true }).then(() => {
+                    localStorage.setItem('visited_' + todayStr, 'true');
+                });
+            }
+
+            if(!localStorage.getItem('online_session_id')) {
+                localStorage.setItem('online_session_id', 'user_' + Math.random().toString(36).substring(2, 8));
+            }
+            const mySessionId = localStorage.getItem('online_session_id');
+
+            function sendOnlinePing() {
+                db.collection("online_users").doc(mySessionId).set({
+                    lastSeen: firebase.firestore.FieldValue.serverTimestamp()
+                });
+            }
+            
+            sendOnlinePing();
+            setInterval(sendOnlinePing, 30000);
+        }
+
+        reportTrafficAnalytics();
+
+        // DOM Handles Elements
+        const formModal = document.getElementById("formModal");
+        const policyModal = document.getElementById("policyModal");
+        const groupsGrid = document.getElementById("groupsGrid");
+        const searchBar = document.getElementById("searchBar");
+        const groupLinkInput = document.getElementById("groupLink");
+        const fetchStatus = document.getElementById("fetchStatus");
+        const groupNameInput = document.getElementById("groupName");
+        const groupDpInput = document.getElementById("groupDp");
+        const formAvatar = document.getElementById("formAvatar");
+        const submitBtn = document.getElementById("submitBtn");
+        
+        const menuBtn = document.getElementById("menuBtn");
+        const sidebar = document.getElementById("sidebar");
+        const closeSidebar = document.getElementById("closeSidebar");
+        
+        const notifModal = document.getElementById("notifModal");
+        const offerModal = document.getElementById("offerModal");
+        const notifJoinBtn = document.getElementById("notifJoinBtn");
+        const closeNotifBtn = document.getElementById("closeNotifBtn");
+        const closeOfferBtn = document.getElementById("closeOfferBtn");
+
+        let activeCategory = "All";
+
+        // Hamburger Control Actions Listener Logic 
+        menuBtn.onclick = () => sidebar.classList.add("active");
+        closeSidebar.onclick = () => sidebar.remove("active");
+
+        document.getElementById("openFormBtn").onclick = () => formModal.style.display = "block";
+        document.getElementById("closeForm").onclick = () => { formModal.style.display = "none"; resetForm(); };
+        document.getElementById("openPolicyBtn").onclick = () => policyModal.style.display = "block";
+        document.getElementById("closePolicy").onclick = () => policyModal.style.display = "none";
+
+        function resetForm() {
+            document.getElementById("groupForm").reset();
+            formAvatar.src = "https://cdn-icons-png.flaticon.com/512/149/149071.png";
+            fetchStatus.innerText = "";
+            submitBtn.disabled = true;
+        }
+        
+        // Chat window ko kholne aur band karne ka dynamic function
+        const chatWindow = document.getElementById("chatBoxWindow");
+        const openChatBtn = document.getElementById("openChatBtn");
+        const closeChatBox = document.getElementById("closeChatBox");
+
+        openChatBtn.onclick = () => {
+            if(chatWindow.style.display === "flex") {
+                chatWindow.style.display = "none";
+            } else {
+                chatWindow.style.display = "flex";
+            }
+        };
+
+        closeChatBox.onclick = () => {
+            chatWindow.style.display = "none";
+        };
+
+        let myUserId = localStorage.getItem("chat_user_id");
+        if (!myUserId) {
+            myUserId = "user_" + Math.random().toString(36).substring(2, 9);
+            localStorage.setItem("chat_user_id", myUserId);
+        }
+
+        const chatMessagesContainer = document.getElementById("chatMessagesContainer");
+        const chatInputText = document.getElementById("chatInputText");
+        const sendChatMsgBtn = document.getElementById("sendChatMsgBtn");
+
+        sendChatMsgBtn.onclick = sendMessageToServer;
+
+        chatInputText.addEventListener("keypress", (e) => { 
+            if(e.key === "Enter") sendMessageToServer(); 
+        });
+
+        function sendMessageToServer() {
+            const text = chatInputText.value.trim();
+            if (text === "") return;
+
+            db.collection("support_chats").doc(myUserId).collection("messages").add({
+                sender: "user",
+                text: text,
+                timestamp: firebase.firestore.FieldValue.serverTimestamp()
+            }).then(() => {
+                db.collection("support_chats").doc(myUserId).set({
+                    lastActive: firebase.firestore.FieldValue.serverTimestamp(),
+                    userId: myUserId
+                }, { merge: true });
+            });
+
+            chatInputText.value = "";
+        }
+
+        function loadMyMessages() {
+            db.collection("support_chats").doc(myUserId).collection("messages")
+              .orderBy("timestamp", "asc")
+              .onSnapshot((snap) => {
+                  let html = "";
+                  snap.forEach(doc => {
+                      const msg = doc.data();
+                      const cClass = (msg.sender === "user") ? "msg-user" : "msg-admin";
+                      html += `<div class="msg-bubble ${cClass}">${msg.text}</div>`;
+                  });
+                  chatMessagesContainer.innerHTML = html;
+                  chatMessagesContainer.scrollTop = chatMessagesContainer.scrollHeight; 
+              });
+        }
+
+        const originalOpenChatBtn = openChatBtn.onclick;
+        openChatBtn.onclick = () => {
+            originalOpenChatBtn();
+            if(chatWindow.style.display === "flex") {
+                loadMyMessages();
+            }
+        };
+
+        // ==================== REALTIME FETCH SETTINGS LOGIC FIXED ====================
+        // Yeh function dynamic-links wale saare elements par links automatic live laga dega
+        db.collection("admin_settings").doc("contacts").onSnapshot((doc) => {
+            if(doc.exists) {
+                const links = doc.data();
+                const waLink = links.whatsapp || "#";
+                const tgLink = links.telegram || "#";
+                const mailLink = links.gmail ? `mailto:${links.gmail}` : "#";
+
+                // Update WhatsApp links across Popup and Sidebar
+                document.querySelectorAll(".dynamic-whatsapp-link").forEach(el => el.href = waLink);
+                
+                // Update Telegram links across Popup and Sidebar
+                document.querySelectorAll(".dynamic-telegram-link").forEach(el => el.href = tgLink);
+                
+                // Update Gmail links across Popup and Sidebar
+                document.querySelectorAll(".dynamic-gmail-link").forEach(el => el.href = mailLink);
+            }
+        });
+
+        // ==================== DUAL POPUP CHAIN INTERCONNECTED LOGIC ====================
+        db.collection("featured_group").doc("pinned").onSnapshot((doc) => {
+            if(doc.exists) {
+                const data = doc.data();
+                if(data.active === true) {
+                    document.getElementById("notifName").innerText = data.name;
+                    notifJoinBtn.href = data.link;
+                    if(data.dp) document.getElementById("notifDp").src = data.dp;
+                    setTimeout(() => { notifModal.style.display = "block"; }, 1200);
+                } else {
+                    setTimeout(() => { offerModal.style.display = "block"; }, 1200);
+                }
+            }
+        });
+
+        function openSecondOfferPopup() {
+            notifModal.style.display = "none";
+            setTimeout(() => { offerModal.style.display = "block"; }, 350);
+        }
+
+        closeNotifBtn.onclick = openSecondOfferPopup;
+        notifJoinBtn.onclick = openSecondOfferPopup;
+        closeOfferBtn.onclick = () => offerModal.style.display = "none";
+
+        window.addEventListener("click", (e) => {
+            if (e.target !== sidebar && !sidebar.contains(e.target) && e.target !== menuBtn && !menuBtn.contains(e.target)) {
+                sidebar.classList.remove("active");
+            }
+        });
+
+        // ==================== IMMUTABLE AUTOMATED GROUP METADATA DETECTOR ====================
+        groupLinkInput.addEventListener("input", async (e) => {
+            const url = e.target.value.trim();
+            if(url.includes("chat.whatsapp.com/")) {
+                fetchStatus.style.color = "#25D366";
+                fetchStatus.innerText = "Fetching group details... Please wait.";
+                submitBtn.disabled = true;
+
+                try {
+                    const proxyUrl = `https://api.allorigins.win/get?url=${encodeURIComponent(url)}`;
+                    const response = await fetch(proxyUrl);
+                    const data = await response.json();
+                    
+                    if(data.contents) {
+                        const parser = new DOMParser();
+                        const doc = parser.parseFromString(data.contents, "text/html");
+                        const metaTitle = doc.querySelector('meta[property="og:title"]');
+                        const metaImage = doc.querySelector('meta[property="og:image"]');
+                        
+                        let gName = metaTitle ? metaTitle.getAttribute('content') : "";
+                        let gDp = metaImage ? metaImage.getAttribute('content') : "";
+
+                        if(gName && gName !== "WhatsApp Group Invite") {
+                            groupNameInput.value = gName;
+                            groupDpInput.value = gDp;
+                            if(gDp) { formAvatar.src = gDp; }
+                            
+                            fetchStatus.style.color = "#25D366";
+                            fetchStatus.innerText = "Details loaded successfully!";
+                            submitBtn.disabled = false;
+                        } else {
+                            fetchStatus.style.color = "#ff4444";
+                            fetchStatus.innerText = "Invalid group link. Try another.";
+                        }
+                    }
+                } catch (err) {
+                    fetchStatus.style.color = "#ff4444";
+                    fetchStatus.innerText = "Error fetching details.";
+                }
+            } else { fetchStatus.innerText = ""; }
+        });
+
+        document.getElementById("groupForm").addEventListener("submit", (e) => {
+            e.preventDefault();
+            submitBtn.disabled = true;
+            submitBtn.innerText = "Publishing...";
+
+            db.collection("whatsapp_groups").add({
+                name: groupNameInput.value,
+                link: groupLinkInput.value.trim(),
+                dp: groupDpInput.value || "https://cdn-icons-png.flaticon.com/512/124/124034.png",
+                category: document.getElementById("groupCategory").value,
+                timestamp: firebase.firestore.FieldValue.serverTimestamp()
+            }).then(() => {
+                formModal.style.display = "none";
+                resetForm();
+                submitBtn.innerText = "Publish Group";
+                alert("Group published successfully!");
+            });
+        });
+
+        function applyFilters() {
+            const searchText = searchBar.value.toLowerCase().trim();
+            document.querySelectorAll('.group-card').forEach(card => {
+                const cardTag = card.getAttribute('data-category');
+                const cardName = card.querySelector('h3').innerText.toLowerCase();
+                if((activeCategory === "All" || cardTag === activeCategory) && cardName.includes(searchText)) {
+                    card.style.display = "flex";
+                } else { card.style.display = "none"; }
+            });
+        }
+
+        function filterCategory(cat) {
+            activeCategory = cat;
+            document.querySelectorAll('.category-chip').forEach(c => c.classList.remove('active'));
+            event.target.classList.add('active');
+            applyFilters();
+        }
+        searchBar.addEventListener('input', applyFilters);
+
+        db.collection("whatsapp_groups").orderBy("timestamp", "desc").onSnapshot((snap) => {
+            let cardsHtml = "";
+            snap.forEach(doc => {
+                const group = doc.data();
+                cardsHtml += `
+                    <div class="group-card" data-category="${group.category}">
+                        <img src="${group.dp || 'https://cdn-icons-png.flaticon.com/512/124/124034.png'}" class="group-dp">
+                        <div class="group-info"><h3>${group.name}</h3><span class="group-tag">${group.category}</span></div>
+                        <a href="${group.link}" target="_blank" class="join-link">Join</a>
+                    </div>`;
+            });
+            groupsGrid.innerHTML = cardsHtml;
+            applyFilters();
+        });
+    </script>
+</body>
+</html>
